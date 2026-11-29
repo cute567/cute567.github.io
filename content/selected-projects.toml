@@ -11,7 +11,7 @@ href = "/portfolio/#noc-modeling"
 [[items]]
 title = "Transformer Attention Accelerator SoC Subsystem Design"
 subtitle = "Independent Project"
-href = "/portfolio/#attention-soc"
+href = "/projects/#attention-soc"
 
 [[items]]
 title = "Runtime Dual-Mode FPGA Architecture for Compressed-Domain Spike Sorting (PCD-PSS)"
