@@ -45,39 +45,50 @@ content = """
 **[Realization]**
 
 ● Built a parameterized <mark>cycle-accurate model</mark> covering link pipeline depth, FIFO depth, DDR service latency, and <mark>uniform/hotspot/burst traffic</mark> to quantify end-to-end latency, hot links, and buffer pressure.
-"""
 
-[[items]]
-id = "attention-soc"
-title = "Transformer Attention Accelerator SoC Subsystem Design"
-subtitle = "Independent Project"
-tags = ["Attention SoC", "AHB-Lite / AXI4-MM", "8×8 Systolic Array", "VC Static CDC", "SystemVerilog"]
-content = """
+---
+
+<h3 id="runtime-dsa-mapping">Project 3: Runtime-DSA Mapping</h3>
+
 **[Background]**
 
-● Built a <mark>software-programmable dual-clock Attention SoC accelerator subsystem</mark> for Transformer inference, covering CPU configuration, DMA transfers, clock-domain crossing, result write-back, and interrupt notification.
-
-![Transformer Attention Accelerator SoC System Architecture](/images/attention-soc-system-architecture.png)
-
-![Attention Core Microarchitecture](/images/attention-core-microarchitecture-en.png)
+● Built a <mark>discrete-event simulator</mark> to evaluate when congestion-aware mapping pays off for two attention heads on a heterogeneous <mark>2×2 mesh NoC</mark>.
 
 **[Function]**
 
-● Integrated a <mark>500 MHz bus domain</mark> with a <mark>1.25 GHz compute domain</mark>: <mark>AHB-Lite</mark> for register configuration and interrupts, <mark>128-bit AXI4-MM DMA</mark> for Q/K/V and result transfers, and <mark>asynchronous FIFOs</mark> for clock-domain crossing.
+● Modeled <mark>QK → Softmax → PV</mark> on two matrix engines and two vector engines using <mark>SCALE-Sim</mark> GEMM timings, an analytical Softmax pipeline, and FIFO links with XY routing.
 
-● Reused an <mark>8×8 FP16 systolic array</mark> for QK^T and PV; added <mark>8-way parallel Softmax</mark> plus score/probability queues so matrix compute, Softmax, and accumulation advance concurrently.
-
-● Reduced dual-clock CDC Error/Fatal findings from <mark>65 to 0</mark> using <mark>VC Static</mark>.
-
-● Established Python reference-model, <mark>VCS regression</mark>, <mark>SVA</mark>, and functional-coverage verification flows.
+● Implemented a <mark>runtime selector</mark> that compares direct and cross mappings using a link-queue snapshot after QK, with configurable decision latency and concurrent background traffic.
 
 **[Realization]**
 
-● Reduced compute cycles from 342,228 to <mark>79,489 (-76.8%)</mark> and end-to-end task cycles from 350,429 to <mark>105,112 (-70.0%)</mark> for N=64, d=32 attention.
+● Reduced mean simulated completion time from <mark>7,693 to 7,350 cycles (4.46%)</mark> with a 64-cycle decision across equally weighted idle, east-link, and south-link traffic scenarios. The runtime policy broke even with both fixed mappings at <mark>407 cycles</mark> of decision latency.
 
-● Achieved <mark>98.48% functional coverage</mark>, <mark>0 SVA failures</mark>, and <mark>0 numerical mismatches</mark> across four final regressions.
+● Identified a stale-snapshot case where traffic arriving during the decision made the runtime policy finish <mark>1,571 cycles</mark> later than fixed direct mapping.
 
-● Completed pre-layout STA for four critical modules using Yosys, ASAP7 RVT TT libraries, and OpenSTA, achieving <mark>WNS/TNS = 0 at 1.25 GHz</mark> with 50 ps clock uncertainty.
+[GitHub repository](https://github.com/cute567/runtime-dsa-mapping)
+
+---
+
+<h3 id="decode-scope">Project 4: DecodeScope</h3>
+
+**[Background]**
+
+● Built a <mark>replay tool</mark> to isolate NoC and DRAM effects on Transformer decoding by running the same <mark>PyTorchSim</mark>-compiled grouped-query attention (GQA) decoder block on baseline and candidate four-core systems.
+
+**[Function]**
+
+● Integrated configurable <mark>BookSim</mark> topologies and <mark>Ramulator2</mark> memory settings. Recorded cycles per token, transactions per memory controller, and flits per directed link.
+
+● Implemented <mark>topology-aware core placement</mark> for attention kernels and checked DMA byte totals and KV-cache addresses across four decode steps with persistent cache state.
+
+**[Realization]**
+
+● Doubling the simulated DRAM driver clock from 940 to 1,880 MHz reduced four-step decode cycles by <mark>2.45%</mark> at effective lengths 128–131 and <mark>4.22%</mark> at lengths 4,096–4,099.
+
+● Swapping NoC endpoints for the two memory controllers increased simulated decode cycles by <mark>0.61%</mark> at lengths 4,096–4,099 under topology-aware placement.
+
+[GitHub repository](https://github.com/cute567/DecodeScope)
 """
 
 [[items]]
