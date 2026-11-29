@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="740" viewBox="0 0 1320 740" role="img" aria-labelledby="title desc">
+  <title id="title">Runtime-DSA Mapping — System Architecture</title>
+  <desc id="desc">Inputs feed a common event queue. When both QK operations finish, the runtime samples the mesh link queues, chooses direct or cross, and releases both messages D cycles later. The mesh has M0 and V0 on its top row and V1 and M1 on its bottom row. Horizontal pairs implement direct and vertical pairs implement cross. The simulator records decisions, compute and hop traces, and foreground makespan.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0 10 5 0 10z" fill="#435976"/></marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M0 0 10 5 0 10z" fill="#436046"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="1.3" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path d="M10 0 0 5 10 10z" fill="#435976"/></marker>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #1e3043; }
+    .title { font: bold 32px "DejaVu Serif", Georgia, serif; fill: white; }
+    .group { font-size: 21px; font-weight: 700; }
+    .node { font-size: 18px; font-weight: 700; }
+    .detail { font-size: 16px; }
+    .edgeLabel { font-size: 15px; font-weight: 600; }
+    .small { font-size: 15px; }
+    .box { stroke-width: 1.6; }
+    .wire { fill: none; stroke: #435976; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow); }
+    .meshLink { fill: none; stroke: #435976; stroke-width: 2.4; marker-start: url(#back); marker-end: url(#arrow); }
+    .gate { fill: none; stroke: #436046; stroke-width: 2.3; marker-end: url(#greenArrow); }
+    .center { text-anchor: middle; }
+  </style>
+  <rect width="1320" height="740" fill="white"/>
+  <rect width="1320" height="66" fill="#425d2c"/>
+  <text x="30" y="45" class="title">Runtime-DSA Mapping — System Architecture</text>
+
+  <!-- Input branches join the shared queue at the left of the simulator. -->
+  <rect x="24" y="94" width="267" height="458" rx="15" fill="#f8f9fb" stroke="#a3adbe" class="box"/>
+  <text x="42" y="128" class="group">Model inputs</text>
+  <g class="box">
+    <rect x="42" y="158" width="231" height="90" rx="8" fill="#e4e9f5" stroke="#92a0bd"/>
+    <rect x="42" y="281" width="231" height="108" rx="8" fill="#e4e9f5" stroke="#92a0bd"/>
+    <rect x="42" y="422" width="231" height="96" rx="8" fill="#faedd6" stroke="#b59a64"/>
+  </g>
+  <g class="center">
+    <text x="157" y="185" class="node">Attention workload</text>
+    <text x="157" y="210" class="detail">2 heads · N = 64 · d = 32</text>
+    <text x="157" y="232" class="detail">QK → Softmax → PV</text>
+    <text x="157" y="311" class="node">Compute costs</text>
+    <text x="157" y="341" class="detail">SCALE-Sim GEMM profile</text>
+    <text x="157" y="365" class="detail">Vector Softmax model</text>
+    <text x="157" y="452" class="node">Background traffic</text>
+    <text x="157" y="479" class="detail">Source, destination, size</text>
+    <text x="157" y="502" class="detail">and release cycle</text>
+  </g>
+  <rect x="349" y="94" width="947" height="458" rx="16" fill="#fafbf8" stroke="#80946b" class="box"/>
+  <text x="370" y="128" class="group">Discrete-event simulator</text>
+  <path d="M273 203H315 M273 335H315 M273 470H315V182H370" class="wire"/>
+  <g fill="#435976"><circle cx="315" cy="203" r="3"/><circle cx="315" cy="335" r="3"/></g>
+  <rect x="372" y="152" width="900" height="59" rx="8" fill="#dee6f4" stroke="#889bb9" class="box"/>
+  <text x="391" y="188" class="node">Unified event queue</text>
+  <text x="618" y="188" class="detail">Compute completion · Message release · Hop service · Decision ready</text>
+  <path d="M532 212V242" class="wire"/><path d="M1053 212V242" class="wire"/>
+
+  <!-- Only the runtime policy uses the snapshot and charges D. -->
+  <rect x="372" y="245" width="320" height="284" rx="11" fill="#f7f5fa" stroke="#9c91ab" class="box"/>
+  <text x="532" y="278" class="group center">Mapping policy</text>
+  <rect x="388" y="299" width="288" height="87" rx="7" fill="#e8e2f0" stroke="#a295af" class="box"/>
+  <text x="532" y="325" class="node center">Runtime selector</text>
+  <text x="532" y="352" class="detail center">Sample after both QKs finish.</text>
+  <text x="532" y="375" class="detail center">Score direct and cross.</text>
+  <path d="M532 386V405" class="gate"/>
+  <rect x="388" y="408" width="288" height="70" rx="7" fill="#e2ead9" stroke="#8a9c79" class="box"/>
+  <text x="532" y="436" class="node center">Decision ready at s + D</text>
+  <text x="532" y="461" class="detail center">Release both QK outputs.</text>
+  <text x="532" y="510" class="small center">Fixed policies incur no decision delay.</text>
+
+  <rect x="829" y="245" width="443" height="284" rx="11" fill="#f5f8fb" stroke="#91a4b8" class="box"/>
+  <text x="1050" y="278" class="group center">2 × 2 compute mesh</text>
+  <g class="box">
+    <rect x="846" y="302" width="137" height="60" rx="6" fill="#e0e7f5" stroke="#7790b2"/>
+    <rect x="1117" y="302" width="137" height="60" rx="6" fill="#dee9d3" stroke="#869b70"/>
+    <rect x="846" y="417" width="137" height="60" rx="6" fill="#dee9d3" stroke="#869b70"/>
+    <rect x="1117" y="417" width="137" height="60" rx="6" fill="#e0e7f5" stroke="#7790b2"/>
+  </g>
+  <g class="center">
+    <text x="914" y="328" class="node">Matrix 0</text><text x="914" y="350" class="small">QK / PV · (0,0)</text>
+    <text x="1185" y="328" class="node">Vector 0</text><text x="1185" y="350" class="small">Softmax · (1,0)</text>
+    <text x="914" y="443" class="node">Vector 1</text><text x="914" y="465" class="small">Softmax · (0,1)</text>
+    <text x="1185" y="443" class="node">Matrix 1</text><text x="1185" y="465" class="small">QK / PV · (1,1)</text>
+    <text x="1050" y="321" class="edgeLabel">direct</text><text x="1050" y="436" class="edgeLabel">direct</text>
+    <text x="952" y="397" class="edgeLabel">cross</text><text x="1148" y="397" class="edgeLabel">cross</text>
+    <text x="1050" y="509" class="detail">XY routing · Directed FIFOs · 16 B/cycle</text>
+  </g>
+  <path d="M989 332H1111" class="meshLink"/><path d="M989 447H1111" class="meshLink"/>
+  <path d="M914 368V411" class="meshLink"/><path d="M1185 368V411" class="meshLink"/>
+
+  <path d="M829 350H694" class="wire" stroke-dasharray="5 4"/>
+  <text x="760" y="310" class="edgeLabel center">Link queues</text>
+  <text x="760" y="332" class="small center">at cycle s</text>
+  <path d="M692 447H826" class="gate"/>
+  <text x="760" y="409" class="edgeLabel center">Selected</text>
+  <text x="760" y="431" class="small center">mapping</text>
+
+  <path d="M822 552V584" class="wire"/>
+  <rect x="24" y="587" width="1272" height="124" rx="14" fill="#f8faf8" stroke="#a1ae9c" class="box"/>
+  <text x="44" y="643" class="group">Simulation</text><text x="44" y="671" class="group">outputs</text>
+  <g class="box" fill="white" stroke="#a1ae9c">
+    <rect x="206" y="608" width="325" height="81" rx="7"/>
+    <rect x="553" y="608" width="333" height="81" rx="7"/>
+    <rect x="908" y="608" width="364" height="81" rx="7"/>
+  </g>
+  <g class="center">
+    <text x="368" y="641" class="node">Decision trace</text><text x="368" y="669" class="detail">Snapshot · Scores · Selected mapping</text>
+    <text x="719" y="641" class="node">Compute and hop traces</text><text x="719" y="669" class="detail">Engine intervals · Link queue waits</text>
+    <text x="1090" y="641" class="node">Foreground makespan</text><text x="1090" y="669" class="detail">Last PV completion across both heads</text>
+  </g>
+</svg>

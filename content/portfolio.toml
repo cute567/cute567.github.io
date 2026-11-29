@@ -45,14 +45,19 @@ content = """
 **[Realization]**
 
 ● Built a parameterized <mark>cycle-accurate model</mark> covering link pipeline depth, FIFO depth, DDR service latency, and <mark>uniform/hotspot/burst traffic</mark> to quantify end-to-end latency, hot links, and buffer pressure.
+"""
 
----
-
-<h3 id="runtime-dsa-mapping">Project 3: Runtime-DSA Mapping</h3>
-
+[[items]]
+id = "runtime-dsa-mapping"
+title = "Congestion-Aware Attention Mapping on a Mesh NoC (Runtime-DSA)"
+subtitle = "Bitmain · Shanghai"
+tags = ["Runtime Scheduling", "2D-Mesh NoC", "SCALE-Sim", "Discrete-Event Simulation"]
+content = """
 **[Background]**
 
 ● Built a <mark>discrete-event simulator</mark> to evaluate when congestion-aware mapping pays off for two attention heads on a heterogeneous <mark>2×2 mesh NoC</mark>.
+
+[![Runtime-DSA architecture showing the runtime mapping selector and the 2×2 attention-engine mesh](/images/runtime-dsa-system-architecture.svg)](/images/runtime-dsa-system-architecture.svg)
 
 **[Function]**
 
@@ -67,14 +72,19 @@ content = """
 ● Identified a stale-snapshot case where traffic arriving during the decision made the runtime policy finish <mark>1,571 cycles</mark> later than fixed direct mapping.
 
 [GitHub repository](https://github.com/cute567/runtime-dsa-mapping)
+"""
 
----
-
-<h3 id="decode-scope">Project 4: DecodeScope</h3>
-
+[[items]]
+id = "decode-scope"
+title = "Transformer Decode Replay & NoC/DRAM Performance Analysis (DecodeScope)"
+subtitle = "Bitmain · Shanghai"
+tags = ["Transformer Inference", "Grouped-Query Attention", "BookSim", "Ramulator2", "KV Cache"]
+content = """
 **[Background]**
 
 ● Built a <mark>replay tool</mark> to isolate NoC and DRAM effects on Transformer decoding by running the same <mark>PyTorchSim</mark>-compiled grouped-query attention (GQA) decoder block on baseline and candidate four-core systems.
+
+[![DecodeScope architecture comparing a shared GQA workload on baseline and candidate NoC and DRAM configurations](/images/decodescope-replay-architecture.png)](/images/decodescope-replay-architecture.png)
 
 **[Function]**
 
