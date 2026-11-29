@@ -102,6 +102,35 @@ content = """
 """
 
 [[items]]
+id = "triserve"
+title = "SLO-Aware CPU–GPU LLM Serving (TriServe)"
+subtitle = "NVIDIA T4 · Colab"
+tags = ["LLM Serving", "CPU–GPU Offloading", "CUDA", "KV Cache", "SLO Goodput"]
+content = """
+**[Background]**
+
+● Built an online inference prototype for memory-constrained serving using <mark>FP16 Qwen2.5-0.5B-Instruct on an NVIDIA T4</mark>. Studied how offloading first-layer attention and its KV cache to the CPU affects queueing, time to first token (TTFT), inter-token latency, and SLO goodput under bursty arrivals.
+
+[![TriServe system architecture showing request admission, GPU-only and CPU offload paths, transfer flows, and experiment outputs](/images/triserve-system-architecture.svg)](/images/triserve-system-architecture.svg)
+
+**[Function]**
+
+● Implemented <mark>GPU-only, static offload, and queue-aware offload</mark> policies with a CPU-owned KV cache, pinned host buffers, and asynchronous CUDA transfers. Profiled CPU attention, GPU kernels, and host–device copies.
+
+● Tuned the GPU-only and queue-aware policies across <mark>12 configurations and 48 online development runs</mark>. Gave both policies the same GPU execution path, memory budget, and timeout rules, then froze predictions before running <mark>36 paired trials across six held-out workload settings</mark>.
+
+● Recorded <mark>1,152 request records</mark> and reproduced the scores offline from the raw events. A request counted toward SLO goodput only when its output matched the reference, TTFT was at most 500 ms, its p95 inter-token gap was at most 80 ms, and it completed within two seconds.
+
+**[Realization]**
+
+● The profiler labeled device-to-host copies into noncontiguous pinned KV views as pageable. Staging through a contiguous pinned buffer and scattering on the CPU reduced median KV-ready time from <mark>106.35 to 64.90 µs (39%)</mark> at length 128. Median paired burst throughput rose <mark>2.33%</mark> across four online ablation trials.
+
+● On a historical 64-request trace with three repetitions, queue-aware routing reduced pooled p95 inter-token gaps from <mark>74.14 to 40.84 ms (44.9%)</mark>. Burst throughput fell from 32.51 to 30.27 tokens/s, and p95 TTFT increased from 11.22 to 11.47 s.
+
+● At the held-out 320-token overload point, queue-aware routing won <mark>all six pairs</mark>, with a median paired SLO goodput gain of <mark>0.761 requests/s</mark> (interval from +0.092 to +1.347). SLO-compliant requests increased from 24/96 to 33/96. The request-level audit found that all six CPU-routed requests timed out before dispatch and all nine newly SLO-compliant requests executed on the GPU, exposing the role of memory admission and queue priority.
+"""
+
+[[items]]
 title = "FPGA/ASIC & Circuit Design Engineer"
 subtitle = "Techhill Technology · Hong Kong"
 date = "Jan 2026 – Apr 2026"
