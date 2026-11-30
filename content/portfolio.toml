@@ -49,27 +49,31 @@ content = """
 
 [[items]]
 id = "decode-scope"
-title = "Transformer Decode Replay & NoC/DRAM Performance Analysis (DecodeScope)"
-subtitle = "Bitmain · Shanghai"
-tags = ["Transformer Inference", "Grouped-Query Attention", "BookSim", "Ramulator2", "KV Cache"]
+title = "Multicore Inference Chip Decode Modeling and Adaptive Topology Mapping"
+subtitle = "DecodeScope"
+tags = ["LLM Decoding", "Adaptive Core Mapping", "BookSim", "Ramulator2", "TPU v3"]
 content = """
 **[Background]**
 
-● Built a <mark>replay tool</mark> to isolate NoC and DRAM effects on Transformer decoding by running the same <mark>PyTorchSim</mark>-compiled grouped-query attention (GQA) decoder block on baseline and candidate four-core systems.
+● Built an end-to-end performance model of multicore LLM decoding to trace how <mark>on-chip SRAM, the network-on-chip (NoC), and DRAM</mark> constrain execution. Replaying the same decoder graph with different core assignments exposed congestion, memory backpressure, and idle compute resources.
 
-[![DecodeScope architecture comparing a shared GQA workload on baseline and candidate NoC and DRAM configurations](/images/decodescope-replay-architecture.png)](/images/decodescope-replay-architecture.png)
+[![DecodeScope architecture showing the 16-core mesh, four central memory controllers, and adaptive placement for attention scoring and aggregation](/images/decodescope-16core-architecture.png)](/images/decodescope-16core-architecture.svg)
 
 **[Function]**
 
-● Integrated configurable <mark>BookSim</mark> topologies and <mark>Ramulator2</mark> memory settings. Recorded cycles per token, transactions per memory controller, and flits per directed link.
+● Captured PyTorch decoder graphs, operator schedules, and memory addresses. Coupled <mark>BookSim and Ramulator2</mark> with a model of each core’s vector unit, two systolic arrays, and DMA engine.
 
-● Implemented <mark>topology-aware core placement</mark> for attention kernels and checked DMA byte totals and KV-cache addresses across four decode steps with persistent cache state.
+● Enforced a 512 KiB SRAM limit per core with 32-byte cache lines, double buffering, and at most 32 outstanding requests. The model flagged a <mark>4.22 MB projection tile</mark> that exceeded local capacity and required compiler re-tiling.
+
+● Used tile counts to map attention kernels before execution. For query–key scoring (QK), each group had <mark>32 independent tiles</mark> and could use all 16 cores. For attention–value aggregation (A×V), each group produced one output tile. The mapper assigned the two groups to <mark>cores 5 and 6</mark>, next to memory controllers.
 
 **[Realization]**
 
-● Doubling the simulated DRAM driver clock from 940 to 1,880 MHz reduced four-step decode cycles by <mark>2.45%</mark> at effective lengths 128–131 and <mark>4.22%</mark> at lengths 4,096–4,099.
+● On a held-out layout with memory controllers at routers 5, 6, 9, and 10, adaptive mapping took <mark>3,761,264 cycles</mark> for four decoder-layer steps at batch size 1 (4,096–4,099 tokens). That was <mark>8.11% fewer cycles</mark> than default dispatch and <mark>2.25% fewer</mark> than a fixed cap of four cores per group.
 
-● Swapping NoC endpoints for the two memory controllers increased simulated decode cycles by <mark>0.61%</mark> at lengths 4,096–4,099 under topology-aware placement.
+● Traced an apparent 84.34% NoC residency to downstream DRAM queueing. In a separate clock-sensitivity test at batch size 1 and 128 tokens on the corner-controller layout, doubling the DRAM clock reduced layer cycles by <mark>34.42%</mark>. Doubling the NoC clock reduced them by <mark>5.42%</mark>.
+
+● Ran continuous four-layer decoding at batch sizes 1 and 8. Evaluated single-core cycle predictions against published TPU v3 measurements for 17 operators. On the five operators held out from calibration, predictions reached <mark>Pearson r = 0.968</mark> with 17.23% mean absolute percentage error.
 
 [GitHub repository](https://github.com/cute567/DecodeScope)
 """
